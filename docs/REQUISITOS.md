@@ -2,21 +2,21 @@
 
 Todos os caminhos abaixo são relativos à raiz do projeto. A base Kotlin é `app/src/main/java/com/swimgear/app/`.
 
-## Parcial · Android Views
+## Final — Jetpack Compose (7 pontos)
 
 | Requisito | Onde verificar |
 |---|---|
-| Duas telas XML | `res/layout/activity_equipamentos_xml.xml` e `activity_detalhes_xml.xml`; Activities em `ui/legacy/`. |
-| TextView, ImageView e Space | `res/layout/item_equipamento.xml`. |
-| LinearLayout, FrameLayout e RecyclerView | Layouts da lista e do item. |
-| Intent explícita com dados | `EquipamentosXmlActivity`: classe destino + `EXTRA_ID` e `EXTRA_PRONTO`. |
-| Conexão Views/Kotlin | `findViewById` com tipos explícitos nas Activities XML e no adapter. |
-| Interação que atualiza UI | Botão de status em `DetalhesXmlActivity`; resultado atualiza a lista. |
-| Modelo imutável e opcionais | `model/Equipamento.kt`: `data class`, propriedades `val`, `marca`/`descricao` anuláveis. |
-| Mocks sem banco/API | `data/EquipamentoMock.kt`; a parcial usa apenas esses valores em memória. |
-| Componente XML reutilizado (opcional) | Item inflado pelo `EquipamentoAdapter`, um `ListAdapter` com `DiffUtil`. |
+| Três telas Compose (1 ponto) | Lista, detalhes e formulário, conectados em `SwimGearNav.kt`. Nenhum layout XML. |
+| Lista Lazy (0,5 ponto) | `ListaScreen.kt`: LazyColumn e LazyRow. |
+| ViewModel (1 ponto) | Três ViewModels, StateFlow e eventos da UI. |
+| Coroutines (1 ponto) | Operações Room suspend e Flow, executadas pelo viewModelScope. |
+| Feedback assíncrono (1 ponto) | Carregamento, conteúdo, vazio, erro, retry e progresso de gravação. |
+| Navigation 3 (1 ponto) | MainActivity única; rotas NavKey com ID, NavDisplay. |
+| Opcionais (0,5 ponto) | Marca, descrição, ID do formulário e conversão toIntOrNull; sem !! no código de produção. |
+| kotlinx.serialization (1 ponto) | Rotas e Equipamento serializáveis; botão Compartilhar em JSON; teste de round-trip. |
+| Segurança obrigatória | Sem credenciais necessárias, sem logs de dados, secrets.properties ignorado. Histórico remoto deve ser conferido separadamente. |
 
-## Etapa 2 · Compose
+## Detalhes da implementação
 
 | Requisito | Onde verificar |
 |---|---|

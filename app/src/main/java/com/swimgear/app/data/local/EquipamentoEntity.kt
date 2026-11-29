@@ -2,7 +2,7 @@ package com.swimgear.app.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.swimgear.app.model.Categoria
+import com.swimgear.app.model.TipoEquipamento
 import com.swimgear.app.model.Equipamento
 
 @Entity(tableName = "equipamentos")
@@ -19,5 +19,5 @@ data class EquipamentoEntity(
 @Entity(tableName = "configuracao")
 data class ConfiguracaoEntity(@PrimaryKey val chave: String, val valor: Boolean)
 
-fun EquipamentoEntity.toModel() = Equipamento(id, nome, marca, descricao, Categoria.fromStorage(categoria), quantidade, prontoParaTreino)
-fun Equipamento.toEntity() = EquipamentoEntity(id, nome, marca, descricao, categoria.name, quantidade, prontoParaTreino)
+fun EquipamentoEntity.toModel() = Equipamento(id, nome, marca, descricao, TipoEquipamento.fromStorage(categoria), quantidade, prontoParaTreino)
+fun Equipamento.toEntity() = EquipamentoEntity(id, nome, marca, descricao, tipo.name, quantidade, prontoParaTreino)

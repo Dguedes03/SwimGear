@@ -45,6 +45,7 @@ class DetalhesViewModel(
     fun consumirMensagem() { state.update { it.copy(mensagem = null) } }
     fun definirPronto(pronto: Boolean) = executar {
         repository.definirPronto(id, pronto)
+        state.update { it.copy(mensagem = if (pronto) "Equipamento na mochila." else "Equipamento marcado como pendente.") }
     }
     fun excluir() = executar {
         repository.excluir(id)

@@ -20,7 +20,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class FormularioRoute(val id: String? = null) : NavKey
 
 @Composable
-fun SwimGearNav(repository: EquipamentoRepository, abrirXml: () -> Unit) {
+fun SwimGearNav(repository: EquipamentoRepository) {
     val backStack = rememberNavBackStack(ListaRoute)
     fun voltar() { if (backStack.size > 1) backStack.removeLastOrNull() }
     NavDisplay(
@@ -34,8 +34,7 @@ fun SwimGearNav(repository: EquipamentoRepository, abrirXml: () -> Unit) {
                 })
                 ListaScreen(vm,
                     abrir = { id -> if (backStack.lastOrNull() == ListaRoute) backStack.add(DetalhesRoute(id)) },
-                    adicionar = { if (backStack.lastOrNull() == ListaRoute) backStack.add(FormularioRoute()) },
-                    abrirXml = abrirXml)
+                    adicionar = { if (backStack.lastOrNull() == ListaRoute) backStack.add(FormularioRoute()) })
             }
             entry<DetalhesRoute> { route ->
                 val vm: DetalhesViewModel = viewModel(factory = viewModelFactory {

@@ -1,12 +1,12 @@
 # SwimGear · Equipamentos de natação
 
-Aplicativo Android em **Kotlin** para organizar os equipamentos de natação e preparar a mochila de treino. O mesmo projeto contém a **parcial em Android Views/XML** e a **evolução em Jetpack Compose**.
+Aplicativo Android em **Kotlin** para organizar os equipamentos de natação e preparar a mochila de treino. Esta é a versão final, com interface integralmente em **Jetpack Compose** e uma única Activity.
 
 ## Abrir no Android Studio
 
 1. Extraia o ZIP para uma pasta local. Não abra o projeto de dentro do arquivo compactado.
 2. Abra o Android Studio e escolha **Open**.
-3. Selecione a pasta **SwimGear**, que contém `settings.gradle.kts`. Não selecione somente a pasta `app`.
+3. Selecione a pasta **SwimGear-final**, que contém `settings.gradle.kts`. Não selecione somente a pasta `app`.
 4. Aguarde a sincronização do Gradle. No primeiro uso, é necessária internet para baixar as bibliotecas.
 5. Se o Android Studio solicitar componentes do SDK ou licenças, aceite a instalação pelo **SDK Manager**.
 6. Em **Settings > Build, Execution, Deployment > Build Tools > Gradle**, use **Gradle JDK 17 ou 21**. O JDK integrado do Android Studio pode ser usado se for uma dessas versões.
@@ -24,7 +24,7 @@ Nenhuma alteração no código, conta, chave de API, `.env` ou servidor é neces
 | KSP | 2.2.20-2.0.4 |
 | compileSdk / targetSdk | 36 / 36 |
 | minSdk | 26 |
-| Bytecode Java/Kotlin | 17 |
+| JVM | 17 |
 | Compose BOM | 2025.12.00 |
 | Material 3 | Resolvida pelo Compose BOM |
 | Activity | 1.12.2 |
@@ -37,26 +37,23 @@ Use uma versão do Android Studio compatível com AGP 8.13.1. As versões das bi
 ## O que o aplicativo faz
 
 - Lista os equipamentos com nome, marca, quantidade e situação da mochila.
-- Busca por nome, marca ou categoria, ignorando acentos e maiúsculas.
+- Busca por nome, marca ou tipo, ignorando acentos e maiúsculas.
 - Filtra todos os itens, pendentes ou prontos para levar.
 - Cadastra e edita equipamentos com validação por campo.
 - Exibe detalhes e permite marcar/desmarcar **Pronto para o treino**.
 - Exclui um item com confirmação.
-- Abre o compartilhamento nativo do Android com os dados do equipamento.
+- Serializa o equipamento em JSON e abre o compartilhamento nativo do Android.
 - Mantém os equipamentos em banco local e funciona sem internet.
 - Preserva busca, filtros, navegação e rascunho durante recriações do Android.
 - Usa tema claro/escuro conforme o sistema, rolagem e suporte a fontes maiores.
 
-No primeiro uso da versão Compose, seis equipamentos fictícios são importados uma única vez. Eles são editáveis e removíveis. Se todos forem excluídos, a lista continua vazia mesmo após reiniciar o app; há uma ação explícita para adicionar exemplos novamente. A quantidade representa unidades cadastradas: um par de nadadeiras, por exemplo, pode ser cadastrado como uma unidade.
+No primeiro uso, seis equipamentos fictícios são importados uma única vez. Eles são editáveis e removíveis. Se todos forem excluídos, a lista continua vazia mesmo após reiniciar o app; há uma ação explícita para adicionar exemplos novamente. A quantidade representa unidades cadastradas: um par de nadadeiras, por exemplo, pode ser cadastrado como uma unidade.
 
-### Acessar a parcial XML
+## Modelagem e navegação
 
-No menu **⋮**, toque em **Versão XML · parcial**. Essa versão tem duas Activities próprias:
+`Equipamento` é a única entidade de domínio para itens cadastrados. Um snorkel frontal da Arena, por exemplo, é uma instância de `Equipamento`, com ID próprio. `TipoEquipamento` é apenas um enum classificatório (SNORKEL, TOUCA etc.), sem identidade nem persistência separada, usado na busca e nos ícones. Dois snorkels diferentes podem ter o mesmo tipo e IDs distintos. A coluna `categoria` do Room foi mantida para preservar a compatibilidade com o banco da parcial.
 
-1. `EquipamentosXmlActivity`: lista em `RecyclerView` com dados simulados.
-2. `DetalhesXmlActivity`: recebe o ID e o status por `Intent` explícita, exibe os detalhes e atualiza o status com um botão.
-
-O resultado retorna à lista com a Activity Result API. Os estados em memória são preservados na rotação por `Bundle`. A parcial não usa banco e suas alterações não modificam a versão Compose; ao encerrar esse fluxo, os exemplos voltam ao estado original na próxima abertura.
+As rotas de detalhes e edição recebem apenas o ID, nunca o objeto completo. O ViewModel consulta o repositório pelo ID. A rota de cadastro aceita ID nulo. O botão **Compartilhar em JSON** serializa o objeto com `kotlinx.serialization` e envia o texto apenas ao seletor de compartilhamento escolhido pelo usuário; não registra o conteúdo em logs.
 
 ## Arquitetura
 
@@ -83,7 +80,7 @@ O estado salvo do Android cobre rotação e recriação pelo sistema quando o es
 app/src/main/java/com/swimgear/app/
 ├── MainActivity.kt
 ├── SwimGearApplication.kt
-├── model/                   # Modelo imutável, categorias, validação
+├── model/                   # Modelo imutável, tipos, validação
 ├── data/
 │   ├── EquipamentoMock.kt
 │   └── local/               # Entity, DAO, banco Room e mapeamento
@@ -95,10 +92,7 @@ app/src/main/java/com/swimgear/app/
     ├── detalhes/
     ├── formulario/
     ├── components/
-    ├── theme/
-    └── legacy/              # Parcial XML com findViewById
-
-app/src/main/res/layout/     # Duas telas XML e item reutilizável
+    └── theme/
 app/src/test/                # Validação, estados e coroutines
 app/src/androidTest/         # Persistência Room e fluxo de interface
 app/schemas/                # Esquema versionado do banco
@@ -111,18 +105,17 @@ gradle/wrapper/             # Wrapper completo, incluindo o JAR
 | Biblioteca | Uso |
 |---|---|
 | AndroidX Core / Activity | Integração com Android, insets e Activity em Compose. |
-| AppCompat / RecyclerView | Telas da parcial XML e lista eficiente. As Views são ligadas ao Kotlin com `findViewById`. |
 | Compose UI / Foundation / Material 3 | Interface declarativa, listas, campos, diálogos, tema e acessibilidade. |
 | Material Icons Core | Ícones de navegação e ações. Os desenhos de equipamentos são vetores locais. |
 | Lifecycle / ViewModel / SavedState | Estado por tela, rascunhos e coleta consciente do ciclo de vida. |
 | Navigation 3 Runtime / UI | Rotas `NavKey`, `NavDisplay`, `entryProvider` e pilha salva. |
 | Lifecycle ViewModel Navigation 3 | Escopo e descarte de ViewModels por entrada da navegação. |
-| kotlinx.serialization | Serialização das rotas para salvar a pilha. |
+| kotlinx.serialization | Serialização das rotas e exportação JSON do equipamento. |
 | kotlinx.coroutines | Operações assíncronas, StateFlow e cancelamento estruturado. |
 | Room Runtime / KTX / Compiler + KSP | Banco SQLite, consultas reativas e geração de código dos DAOs. |
 | JUnit / coroutines-test / AndroidX Test / Compose UI Test | Testes de validação, ViewModels, Room e interface. Usadas só em testes. |
 
-Não há API externa nem permissão de internet no aplicativo. As dependências são obtidas dos repositórios oficiais Google Maven, Maven Central e Gradle Plugin Portal durante a compilação. Os dados não são sincronizados entre aparelhos; o backup automático está desativado.
+Não há API externa nem permissão de internet no aplicativo. Não há credenciais necessárias. `secrets.properties`, `.env`, `local.properties` e arquivos de assinatura são ignorados pelo Git. Não há chamadas de log com dados do usuário. Antes de publicar, confira também o histórico do repositório original, que não está incluído no ZIP. As dependências são obtidas dos repositórios oficiais Google Maven, Maven Central e Gradle Plugin Portal durante a compilação. Os dados não são sincronizados entre aparelhos; o backup automático está desativado.
 
 ## Compilar e testar pelo terminal
 
@@ -145,11 +138,11 @@ Os testes locais cobrem validação, busca/filtros, leitura com erro e recupera�
 - **SDK 36 ausente:** instale Android SDK Platform 36 e Build Tools 35.0.0 ou a versão solicitada pelo Gradle pelo SDK Manager.
 - **Falha ao baixar dependências:** confira a conexão/proxy e desative Gradle Offline Mode na primeira sincronização.
 - **Pouca memória:** feche emuladores desnecessários e sincronize novamente. A compilação já limita os workers; para uma máquina com pouca RAM, o comando pode receber `--max-workers 1`.
-- **Projeto não reconhecido:** abra a pasta `SwimGear`, no nível do arquivo `settings.gradle.kts`.
+- **Projeto não reconhecido:** abra a pasta `SwimGear-final`, no nível do arquivo `settings.gradle.kts`.
 
 ## Entrega e apresentação
 
-O enunciado pede **o link de um repositório GitHub**. Este ZIP contém os arquivos para montar esse repositório; ele não publica nada automaticamente. Suba o conteúdo da pasta `SwimGear`, mantendo o `.gitignore`, incluindo o wrapper e o esquema Room. Não envie `local.properties`, pastas `build`, `.gradle`, chaves ou arquivos pessoais.
+O enunciado pede **o link de um repositório GitHub**. Este ZIP contém os arquivos para montar esse repositório; ele não publica nada automaticamente. Suba o conteúdo da pasta `SwimGear-final`, mantendo o `.gitignore`, incluindo o wrapper e o esquema Room. Não envie `local.properties`, pastas `build`, `.gradle`, chaves ou arquivos pessoais.
 
 Leia [o mapa de requisitos](docs/REQUISITOS.md) e [o roteiro de apresentação](docs/ROTEIRO.md). O estudante deve estudar e conseguir explicar as decisões técnicas e o funcionamento do código antes da entrega.
 

@@ -1,7 +1,7 @@
 <resources>
-    <style name="Theme.SwimGear" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/teal</item>
-        <item name="colorAccent">@color/teal</item>
+    <style name="Theme.SwimGear" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/teal</item>
+        <item name="android:colorAccent">@color/teal</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:colorBackground">@color/background</item>

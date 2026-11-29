@@ -126,11 +126,11 @@ dispositivo Android conectado.
 
 O relatório do Lint está disponível em:
 
-app/build/reports/lint-results-debug.html
+`app/build/reports/lint-results-debug.html`
 
 O relatório dos testes instrumentados está disponível em:
 
-app/build/reports/androidTests/connected/debug/index.html
+`app/build/reports/androidTests/connected/debug/index.html`
 
 ## Conclusão
 

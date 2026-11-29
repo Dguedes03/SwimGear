@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -32,7 +33,7 @@ import com.swimgear.app.viewmodel.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListaScreen(vm: ListaViewModel, abrir: (String) -> Unit, adicionar: () -> Unit, abrirXml: () -> Unit) {
+fun ListaScreen(vm: ListaViewModel, abrir: (String) -> Unit, adicionar: () -> Unit) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var menu by remember { mutableStateOf(false) }
@@ -49,15 +50,21 @@ fun ListaScreen(vm: ListaViewModel, abrir: (String) -> Unit, adicionar: () -> Un
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Mais opções") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Versão XML") }, onClick = { menu = false; abrirXml() })
                         DropdownMenuItem(text = { Text("Sobre o SwimGear") }, onClick = { menu = false; sobre = true })
                     }
                 }
             })
         },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = adicionar,
-            icon = { Icon(Icons.Default.Add, null) }, text = { Text("Adicionar equipamento") },
-            containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = adicionar,
+                modifier = Modifier.testTag("btnAdicionarEquipamento"),
+                icon = { Icon(Icons.Default.Add, null) },
+                text = { Text("Adicionar equipamento") },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -111,7 +118,7 @@ fun ListaScreen(vm: ListaViewModel, abrir: (String) -> Unit, adicionar: () -> Un
         }
     }
     if (sobre) AlertDialog(onDismissRequest = { sobre = false }, title = { Text("SwimGear") },
-        text = { Text("Sua mochila, em dia.\n\nOrganize seus equipamentos de natação e prepare cada treino. Os dados ficam neste aparelho, sem conta e sem internet.\n\nNo menu, a versão XML demonstra a parcial com dados de exemplo independentes.\n\nVersão 1.0.0") },
+        text = { Text("Sua mochila, em dia.\n\nOrganize seus equipamentos de natação e prepare cada treino. Os dados ficam neste aparelho, sem conta e sem internet.\n\nVersão 1.0.0") },
         confirmButton = { TextButton(onClick = { sobre = false }) { Text("Entendi") } })
 }
 
@@ -149,7 +156,7 @@ private fun EquipamentoCard(item: Equipamento, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            EquipamentoIcon(item.categoria)
+            EquipamentoIcon(item.tipo)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(item.nome, style = MaterialTheme.typography.titleMedium)
                 Text("${item.marca ?: "Sem marca"} · ${item.quantidade} un.",

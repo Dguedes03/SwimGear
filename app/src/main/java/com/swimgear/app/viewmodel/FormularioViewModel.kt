@@ -15,7 +15,7 @@ data class FormularioUiState(
     val marca: String = "",
     val descricao: String = "",
     val quantidade: String = "1",
-    val categoria: Categoria = Categoria.OCULOS,
+    val tipo: TipoEquipamento = TipoEquipamento.OCULOS,
     val pronto: Boolean = false,
     val carregando: Boolean = false,
     val falhaCarregamento: Boolean = false,
@@ -38,7 +38,7 @@ class FormularioViewModel(
         marca = savedState["marca"] ?: "",
         descricao = savedState["descricao"] ?: "",
         quantidade = savedState["quantidade"] ?: "1",
-        categoria = Categoria.fromStorage(savedState["categoria"] ?: Categoria.OCULOS.name),
+        tipo = TipoEquipamento.fromStorage(savedState["categoria"] ?: TipoEquipamento.OCULOS.name),
         pronto = savedState["pronto"] ?: false,
         salvo = savedState["salvo"] ?: false,
     ))
@@ -51,7 +51,7 @@ class FormularioViewModel(
         viewModelScope.launch {
             try {
                 val item = checkNotNull(repository.buscar(id))
-                state.value = FormularioUiState(item.nome, item.marca.orEmpty(), item.descricao.orEmpty(), item.quantidade.toString(), item.categoria, item.prontoParaTreino)
+                state.value = FormularioUiState(item.nome, item.marca.orEmpty(), item.descricao.orEmpty(), item.quantidade.toString(), item.tipo, item.prontoParaTreino)
                 persistirRascunho()
                 savedState["carregado"] = true
             } catch (cancelled: CancellationException) { throw cancelled }
@@ -63,7 +63,7 @@ class FormularioViewModel(
     fun marca(value: String) = editar { it.copy(marca = value, erros = it.erros.copy(marca = null)) }
     fun descricao(value: String) = editar { it.copy(descricao = value, erros = it.erros.copy(descricao = null)) }
     fun quantidade(value: String) = editar { it.copy(quantidade = value, erros = it.erros.copy(quantidade = null)) }
-    fun categoria(value: Categoria) = editar { it.copy(categoria = value) }
+    fun tipo(value: TipoEquipamento) = editar { it.copy(tipo = value) }
     fun pronto(value: Boolean) = editar { it.copy(pronto = value) }
     fun consumirMensagem() { state.update { it.copy(mensagem = null) } }
 
@@ -79,7 +79,7 @@ class FormularioViewModel(
         savedState["marca"] = s.marca
         savedState["descricao"] = s.descricao
         savedState["quantidade"] = s.quantidade
-        savedState["categoria"] = s.categoria.name
+        savedState["categoria"] = s.tipo.name
         savedState["pronto"] = s.pronto
     }
 
@@ -94,7 +94,7 @@ class FormularioViewModel(
             try {
                 repository.salvar(Equipamento(
                     id, form.nome.trim(), form.marca.trim().ifEmpty { null },
-                    form.descricao.trim().ifEmpty { null }, form.categoria,
+                    form.descricao.trim().ifEmpty { null }, form.tipo,
                     form.quantidade.toInt(), form.pronto,
                 ))
                 savedState["salvo"] = true

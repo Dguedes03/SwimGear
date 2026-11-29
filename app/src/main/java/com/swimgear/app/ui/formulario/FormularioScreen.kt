@@ -16,7 +16,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.swimgear.app.model.Categoria
+import com.swimgear.app.model.TipoEquipamento
 import com.swimgear.app.ui.components.*
 import com.swimgear.app.viewmodel.FormularioViewModel
 
@@ -40,7 +40,7 @@ fun FormularioScreen(vm: FormularioViewModel, editando: Boolean, voltar: () -> U
                     state.falhaCarregamento -> EstadoVazio("Não foi possível abrir o item", "Ele pode ter sido excluído ou não estar disponível.", "Tentar novamente", vm::carregar)
                     else -> {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            EquipamentoIcon(state.categoria, 64.dp)
+                            EquipamentoIcon(state.tipo, 64.dp)
                             Text(if (editando) "Cada detalhe faz diferença." else "Mais um parceiro para o seu treino.",
                                 style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                         }
@@ -50,14 +50,14 @@ fun FormularioScreen(vm: FormularioViewModel, editando: Boolean, voltar: () -> U
                             hint = "Ex.: Óculos de natação")
                         Campo(state.marca, vm::marca, "Marca (opcional)", state.erros.marca, !state.salvando)
                         ExposedDropdownMenuBox(expanded = categorias, onExpandedChange = { if (!state.salvando) categorias = !categorias }) {
-                            OutlinedTextField(value = state.categoria.titulo, onValueChange = {}, readOnly = true,
-                                label = { Text("Categoria") }, enabled = !state.salvando,
+                            OutlinedTextField(value = state.tipo.titulo, onValueChange = {}, readOnly = true,
+                                label = { Text("Tipo de equipamento") }, enabled = !state.salvando,
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(categorias) },
                                 modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable))
                             ExposedDropdownMenu(expanded = categorias, onDismissRequest = { categorias = false }) {
-                                Categoria.entries.forEach { categoria ->
-                                    DropdownMenuItem(text = { Text(categoria.titulo) }, onClick = {
-                                        vm.categoria(categoria); categorias = false
+                                TipoEquipamento.entries.forEach { tipo ->
+                                    DropdownMenuItem(text = { Text(tipo.titulo) }, onClick = {
+                                        vm.tipo(tipo); categorias = false
                                     })
                                 }
                             }

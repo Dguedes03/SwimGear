@@ -9,22 +9,21 @@
 1. Abra o app e explique os exemplos iniciais e o resumo da mochila.
 2. Busque `oculos`, sem acento, e mostre o item `Óculos de natação`.
 3. Limpe a busca. Toque em **Adicionar equipamento**.
-4. Tente salvar sem nome e mostre a validação. Preencha `Prancha azul`, categoria `Prancha`, quantidade `1` e uma observação.
+4. Tente salvar sem nome e mostre a validação. Preencha `Prancha azul`, tipo `Prancha`, quantidade `1` e uma observação.
 5. Antes de salvar, gire o aparelho: o rascunho permanece.
 6. Salve e abra o item. Marque **Pronto para o treino**.
 7. Volte e selecione **Na mochila**. O item aparece e o contador é atualizado.
 8. Feche e reabra o app. O equipamento e seu status continuam salvos.
 9. Edite a quantidade, volte aos detalhes e confira a mudança.
-10. Mostre o compartilhamento; é suficiente abrir o seletor, sem enviar nada.
+10. Mostre o compartilhamento em JSON; é suficiente abrir o seletor, sem enviar nada.
 11. Exclua o item com confirmação. Para mostrar um resultado vazio, faça uma busca inexistente; limpar filtros volta ao conteúdo.
 
-## 3. Mostrar a parcial XML
+## 3. Mostrar as correções do professor
 
-1. No menu **⋮**, abra **Versão XML · parcial**.
-2. Toque em um equipamento para abrir a segunda Activity.
-3. Marque/desmarque o status e volte: a lista reflete o resultado.
-4. Explique que a parcial usa mocks e não altera o banco da versão Compose.
-5. Mostre no código o layout XML, o `findViewById` e a Intent com o ID.
+1. Mostre a MainActivity única e as três telas Compose.
+2. Mostre as rotas que recebem apenas o ID e o ViewModel que consulta o banco.
+3. Explique que um snorkel é uma instância de Equipamento; TipoEquipamento é apenas um enum, não uma segunda entidade.
+4. Mostre o JSON gerado no botão de compartilhamento e o teste de serialização.
 
 ## 4. Explicar as decisões
 

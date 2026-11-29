@@ -17,23 +17,23 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.swimgear.app.R
-import com.swimgear.app.model.Categoria
+import com.swimgear.app.model.TipoEquipamento
 
-fun Categoria.icone(): Int = when (this) {
-    Categoria.OCULOS -> R.drawable.ic_goggles
-    Categoria.TOUCA -> R.drawable.ic_cap
-    Categoria.NADADEIRA -> R.drawable.ic_fins
-    Categoria.PRANCHA -> R.drawable.ic_board
-    Categoria.SNORKEL -> R.drawable.ic_snorkel
-    Categoria.PULL_BUOY -> R.drawable.ic_buoy
-    Categoria.PALMAR -> R.drawable.ic_paddle
-    Categoria.OUTROS -> R.drawable.ic_bag
+fun TipoEquipamento.icone(): Int = when (this) {
+    TipoEquipamento.OCULOS -> R.drawable.ic_goggles
+    TipoEquipamento.TOUCA -> R.drawable.ic_cap
+    TipoEquipamento.NADADEIRA -> R.drawable.ic_fins
+    TipoEquipamento.PRANCHA -> R.drawable.ic_board
+    TipoEquipamento.SNORKEL -> R.drawable.ic_snorkel
+    TipoEquipamento.PULL_BUOY -> R.drawable.ic_buoy
+    TipoEquipamento.PALMAR -> R.drawable.ic_paddle
+    TipoEquipamento.OUTROS -> R.drawable.ic_bag
 }
 
 @Composable
-fun EquipamentoIcon(categoria: Categoria, size: Dp = 58.dp) {
+fun EquipamentoIcon(tipo: TipoEquipamento, size: Dp = 58.dp) {
     Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-        Icon(painterResource(categoria.icone()), contentDescription = null,
+        Icon(painterResource(tipo.icone()), contentDescription = null,
             modifier = Modifier.size(size).padding(12.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
@@ -51,7 +51,7 @@ fun BarraTitulo(titulo: String, voltar: () -> Unit, enabled: Boolean = true) {
 fun EstadoVazio(titulo: String, descricao: String, acao: String? = null, onAction: () -> Unit = {}) {
     Column(Modifier.fillMaxWidth().padding(vertical = 36.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        EquipamentoIcon(Categoria.OUTROS, 80.dp)
+        EquipamentoIcon(TipoEquipamento.OUTROS, 80.dp)
         Text(titulo, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() })
         Text(descricao, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)

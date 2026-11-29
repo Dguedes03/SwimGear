@@ -41,7 +41,7 @@ class ListaViewModel(
     ) { state, busca, filtroNome ->
         val filtro = Filtro.entries.find { it.name == filtroNome } ?: Filtro.TODOS
         val encontrados = state.equipamentos.filter {
-            val corresponde = "${it.nome} ${it.marca.orEmpty()} ${it.categoria.titulo}".searchKey().contains(busca.trim().searchKey())
+            val corresponde = "${it.nome} ${it.marca.orEmpty()} ${it.tipo.titulo}".searchKey().contains(busca.trim().searchKey())
             corresponde && when (filtro) {
                 Filtro.TODOS -> true
                 Filtro.PRONTOS -> it.prontoParaTreino
@@ -86,7 +86,10 @@ class ListaViewModel(
         if (source.value.adicionando) return
         source.update { it.copy(adicionando = true) }
         viewModelScope.launch {
-            try { repository.adicionarExemplos() }
+            try {
+                repository.adicionarExemplos()
+                source.update { it.copy(mensagem = "Equipamentos de exemplo adicionados.") }
+            }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { source.update { it.copy(mensagem = "Não foi possível adicionar os exemplos. Tente novamente.") } }
             finally { source.update { it.copy(adicionando = false) } }
